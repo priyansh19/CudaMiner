@@ -1,0 +1,25 @@
+# Dubai AI Startup Scout — docker-compose.
+#
+# The MLX model is served NATIVELY on the Mac Mini (e.g. `mlx_lm.server`);
+# this container talks to it over host.docker.internal. Copy .env.example to
+# .env and fill in your Gmail App Password + MLX settings first.
+services:
+  scout:
+    build: .
+    image: dubai-ai-scout:latest
+    container_name: dubai-ai-scout
+    env_file: .env
+    environment:
+      # Where the SQLite DB + log live (mapped to the volume below).
+      DATA_DIR: /app/data
+      # Reach the MLX server running natively on the Mac host. Override in .env.
+      MLX_BASE_URL: ${MLX_BASE_URL:-http://host.docker.internal:8080/v1}
+    volumes:
+      # Contacts + crawl history persist across restarts / rebuilds.
+      - ./data:/app/data
+    extra_hosts:
+      # Makes host.docker.internal resolvable (needed on Linux; harmless on Mac).
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+    # For a one-shot test instead of the 96h loop:
+    #   docker compose run --rm scout --dry-run
